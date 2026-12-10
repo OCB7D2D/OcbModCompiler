@@ -90,6 +90,25 @@ argument can be one wildcard. Better argument passing might come in the future.
 It should work ok if you stick each type into its own folder. Patcher dlls
 must be placed in the `patchers` folder in order for BepInEx to find them.
 
+#### MSBuild launcher
+
+`MSB7D2D` forwards its arguments to MSBuild. It looks on `PATH` first, then uses
+Visual Studio's `vswhere` to locate an installation with MSBuild. Set `MSBUILD_EXE`
+to a full executable path to override discovery.
+
+```batch
+MSB7D2D ElectricityWorkarounds.csproj /restore /p:Configuration=Release
+```
+
+The shared GitHub action continues to use `mc7d2d` by default. To opt into MSBuild,
+set `compiler: msbuild` and provide the project path:
+
+```yaml
+with:
+  compiler: msbuild
+  msbuild_project: ElectricityWorkarounds.csproj
+```
+
 #### Required environment variables
 
 In order for the utilities to be available and globally callable, you need to

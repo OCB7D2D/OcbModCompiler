@@ -22,6 +22,16 @@ inputs:
     required: false
     default: 'V3.2'
     type: string
+  compiler:
+    description: 'Compiler backend: mc7d2d or msbuild.'
+    required: false
+    default: 'mc7d2d'
+    type: string
+  msbuild_project:
+    description: 'Project file to build when compiler is msbuild.'
+    required: false
+    default: ''
+    type: string
   prerelease:
     required: false
     default: 'false'
@@ -51,13 +61,32 @@ runs:
       repository: OCB7D2D/OCB7D2DCI
       token: ${{ inputs.OCBTOKEN }}
       path: 7D2DCI
+  - name: Validate compiler setting
+    if: ${{ inputs.compiler != 'mc7d2d' && inputs.compiler != 'msbuild' }}
+    shell: cmd
+    run: |
+      echo Error: compiler must be mc7d2d or msbuild.
+      exit /b 2
+  - name: Require MSBuild project
+    if: ${{ inputs.compiler == 'msbuild' && inputs.msbuild_project == '' }}
+    shell: cmd
+    run: |
+      echo Error: msbuild_project is required when compiler is msbuild.
+      exit /b 2
   - name: Call OCB7D2D module compiler
+    if: ${{ inputs.compiler == 'mc7d2d' }}
     shell: cmd
     run: |
       set ROSLYN_PATH=C:\Program Files\Microsoft Visual Studio\2022\Enterprise\MSBuild\Current\Bin\Roslyn
       set PATH_7D2D_MANAGED=7D2DCI/${{ inputs.v7d2d }}
       set PATH=%PATH%;OCB7D2DCM/utils
       00-CompileModule.bat
+  - name: Call MSBuild module compiler
+    if: ${{ inputs.compiler == 'msbuild' }}
+    shell: cmd
+    run: |
+      set "PATH_7D2D_MANAGED=7D2DCI\${{ inputs.v7d2d }}"
+      call OCB7D2DCM\utils\MSB7D2D.bat "${{ inputs.msbuild_project }}" /restore /p:Configuration=Release /p:PATH_7D2D_MANAGED="%PATH_7D2D_MANAGED%"
   - name: Create release archive
     shell: cmd
     run:
