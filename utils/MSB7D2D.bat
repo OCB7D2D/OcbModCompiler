@@ -27,7 +27,7 @@ if not exist "%MSBUILD_EXE%" goto MSBuildNotFound
 
 :RunMSBuild
 echo Using MSBuild: "%MSBUILD_EXE%"
-"%MSBUILD_EXE%" %*
+"%MSBUILD_EXE%" /nologo /verbosity:minimal %*
 set "MSBUILD_EXIT_CODE=%ERRORLEVEL%"
 endlocal & exit /b %MSBUILD_EXIT_CODE%
 
